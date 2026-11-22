@@ -1,0 +1,54 @@
+{
+  "name": "orbit-widget",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orbit desktop widget: album art in orbit, rays that follow your PC's sound, synced Spotify lyrics.",
+  "author": "Orbit",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "koffi": "^3.3.8"
+  },
+  "build": {
+    "appId": "app.orbit.widget",
+    "productName": "Orbit",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "asar": false,
+    "files": [
+      "**/*",
+      "!dist/**",
+      "!build/**",
+      "!*.vbs",
+      "!package-lock.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../helper-dist/orbit-helper.exe",
+        "to": "helper/orbit-helper.exe"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Orbit",
+      "artifactName": "Orbit-Setup-${version}.${ext}"
+    }
+  }
+}

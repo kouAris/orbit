@@ -1,0 +1,16 @@
+# dependencies and build output
+node_modules/
+dist/
+helper-dist/
+.build/
+__pycache__/
+*.spec
+*.log
+
+# personal data: Spotify login, tokens, local settings (never commit)
+.orbit-data/
+tokens.json
+config.json
+layouts*.json
+settings.json
+.env

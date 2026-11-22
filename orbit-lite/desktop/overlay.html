@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: http://127.0.0.1:8765; connect-src http://127.0.0.1:8765">
+<title>Orbit overlay</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter:wght@400;600;800;900&family=Oswald:wght@400;600&family=Playfair+Display:wght@400;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:#f4f6fb;font-family:'Inter','Segoe UI',system-ui,sans-serif;user-select:none}
+#stage{position:absolute;inset:0}
+#toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-10px);opacity:0;background:rgba(10,12,18,.85);border:1px solid rgba(255,255,255,.12);
+  padding:8px 14px;border-radius:10px;font-size:12.5px;transition:opacity .3s,transform .3s;pointer-events:none;z-index:99999}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="toast"></div>
+<script src="shared/engine.js"></script>
+<script src="shared/host.js"></script>
+<script src="shared/rings.js"></script>
+<script>
+'use strict';
+const bridge = window.orbit;
+const engine = window.OrbitEngine;
+const stage = new Orbit.Stage(document.getElementById('stage'));
+let toastTimer;
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 5000); }
+engine.on('toast', toast);
+const report = () => { const m = engine.music; bridge.now({title: m.track ? m.track.title : '', artist: m.track ? m.track.artist : '', playing: m.playing, connected: m.connected}); };
+engine.on('track', report); engine.on('status', report);
+window.startCapture = engine.startCapture;
+// Catch clicks only over parts marked data-orbit-click; everywhere else clicks go to the desktop.
+let clickable = false;
+const setClickable = on => { if (on !== clickable) { clickable = on; bridge.setClickable(on); } };
+document.addEventListener('mousemove', e => setClickable(!!(e.target.closest && e.target.closest('[data-orbit-click]'))));
+document.addEventListener('mouseleave', () => setClickable(false));
+
+(async () => {
+  const init = await bridge.init();
+  if (init.sharp) Orbit.maxDpr = 2;          // ORBIT_SHARP=1: full sharpness on scaled screens (more GPU memory)
+  window.orbitWallpaper = init.wallpaper;   // the Windows wallpaper, for elements that use it
+  await Orbit.loadElements(init.elements);
+  stage.apply(init.layout);
+  bridge.on('layout', layout => stage.apply(layout));
+  bridge.on('poll', () => engine.poll());
+  bridge.on('toast', toast);
+  bridge.on('control', a => engine.control(a));
+  engine.poll();
+  const loop = ts => { const dt = engine.tick(ts); stage.frame(engine.music, dt); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
